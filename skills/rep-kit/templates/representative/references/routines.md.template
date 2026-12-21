@@ -1,0 +1,112 @@
+# Routines: morning, anchor, end of shift
+
+`ctl` = `python3 <this skill>/assets/manager_ctl.py`; `<room>` = `{{ room_path }}`.
+A routine is a named sweep: `ctl sweep` picks the one that is due (calendar + ledger),
+adds the sources tagged with it in `watch.json` (`"routines": [...]`), and `ctl close`
+exits **7** until the routine's checks pass. Its ledger row carries `routine:<name>`.
+Every count is keyed by **shift**: rows since the latest work start, so an end of shift
+run at 00:20 belongs to the day before.
+
+Routines never merge, push, post, send or delete. While one is open, the PreToolUse
+hook denies `git push`, `gh pr merge|comment|review` and a writing `gh api`
+(`-X POST|PATCH|PUT|DELETE`). Replies and nudges are drafts for {{ dev }}, never sends, and an
+unattended routine writes no Slack draft (that is a write to a shared system): it shows the
+draft text to {{ dev }} in session. Only when {{ dev }} asks for it in session does `send-message`
+make the Slack draft. A routine may
+launch only report-only subagents (review, QA, status).
+
+When a hook or `close` prints `ROUTINE DUE: <name>`: answer a direct question from
+{{ dev }} in 3 lines or fewer first, then run the routine in the same turn.
+
+## Morning (at most 1 per workday)
+
+Due on a workday from the work start until a `routine:morning` row exists. Triggers:
+the first dev prompt (the
+UserPromptSubmit hook adds the line), SessionStart, or {{ dev }} saying "morning".
+
+1. `ctl sweep --room <room>` (auto: `routine=morning`). Read every READ NOW source.
+2. `ctl wait sync --room <room>`: seeds a wait per pending review request on your open
+   PRs (observed) and closes the ones whose reviewer left `reviewRequests` or whose PR
+   merged or closed. Add a wait outside GitHub with `ctl wait add --room <room> --who <who> --what <what>`.
+3. `ctl wait list --room <room> --due`: for each overdue wait draft a nudge (show the draft text to
+   {{ dev }} in session; no Slack draft unless {{ dev }} asks for one),
+   then `ctl wait nudged --room <room> <id> --draft <ref>` (`<ref>` = a short label for the
+   draft shown in session, or the Slack draft id if {{ dev }} had it made), or `ctl wait hold --room <room> <id> --until
+   '<UTC>' --why '<...>'`. A second nudge on the same wait is an On-you line for {{ dev }}
+   ("send draft X"), not a new draft.
+4. Roster: compare `claude agents --json` with `workers.md`; handle stalled workers by
+   the roster rules; write `workers.md`.
+5. Board: header `updated <UTC> · morning`, merged PRs out of IN FLIGHT, new asks, the
+   first action for today.
+6. `ctl card --room <room> --routine morning`, paste it, add at most 2 lines. Read your own
+   (agent) sources first and pass each as `--set <id>=<n>` or `--unverified <id>=<why>`. The
+   card's `Checked:` line lists every source of this sweep, e.g. `Checked: mailbox 0 · prs-open 2 ·
+   gmail UNVERIFIED no auth`: a count, or `UNVERIFIED` and the reason, never "nothing new".
+7. `ctl close --room <room>`, then arm the wakeup it prints.
+
+`close` exits 7 until: the card exists and its `Checked:` line matches this sweep's counts
+(a source with neither a count nor an UNVERIFIED reason fails it), the board was written since the sweep started,
+`wait sync` ran in this routine, no wait is overdue, `workers.md` was written (when it
+has live rows), and no PR this sweep counted as merged is still under IN FLIGHT. A
+morning after a workday that had sweeps and no end of shift also needs a retro today.
+`doctor` fails when the start was over 2 h ago and no morning ran.
+
+## Anchor (mid-day and after idle, at most `anchor.max_per_day`)
+
+Due on the first dev prompt after `anchor.idle_min` minutes without one (measured from
+the previous prompt and the last anchor or morning), or on the first `close` after
+`anchor.midday` with no anchor this shift.
+
+1. `ctl sweep --room <room> --routine anchor`; waits as in morning step 3.
+2. `ctl card --room <room> --routine anchor`: the duties card (12 lines or fewer: lane,
+   grants, the never-list, sources, `Checked:` line, last sweep, waits due, asks, workers).
+   This is "re-read your job" at about 1 KB instead of reloading this skill. Build it after
+   the sweep: its `Checked:` line reports this sweep's counts (pass `--set <id>=<n>` or
+   `--unverified <id>=<why>` for agent sources you read).
+3. Rewrite the board only if its header is older than 4 h. `ctl close --room <room>`.
+
+`close` exits 7 on an overdue wait, a board header over 4 h old, or a missing card or `Checked:` line.
+
+## End of shift (at most 2 per shift)
+
+Due on a `close` outside the work calendar once the shift had sweeps and {{ dev }} has
+been quiet for 30 minutes. While {{ dev }} was active in the last 30 minutes, `close`
+prints `STOP` (no wakeup is armed after hours; the next shift's catch-up runs it). A dev prompt after the end
+of shift makes it stale: the next quiet `close` runs a short one (only what changed).
+`STOP` prints only once the shift's end-of-shift row exists.
+
+1. `ctl sweep --room <room>` (auto: `routine=eod`).
+2. `ctl wait sync --room <room>` (a review requested since the morning sync would be missed
+   otherwise), then waits: each wait due before tomorrow's start + `nudge_after` gets its nudge drafted
+   now (so {{ dev }} can send it before logging off), or a hold.
+3. Workers: leave each running and say why. Stalled ones (silent 30 min or more) go on
+   the card for {{ dev }}; with `eod.stop_workers: stalled` you stop them yourself.
+4. `ctl retro --room <room>` and fill its two lines (the daily retro's fixed time).
+5. Board: header, plus a `First tomorrow:` line; a `standup.md` block.
+6. `ctl card --room <room> --routine eod`, paste it.
+7. `ctl close --room <room>` prints `STOP`: arm no `ScheduleWakeup` and no sleeper, finish the
+   turn and go idle. {{ dev }}'s first prompt or an event starts the next firing; `ctl sweep
+   --room <room>` then auto-picks the morning.
+
+`close` exits 7 until: a `## Retro` block is from this shift, the board and (with live
+rows) `workers.md` were written since the start, no wait falls due before tomorrow's
+start + `nudge_after` without a nudge or hold, and the card exists with a matching `Checked:` line.
+
+## Failure, DEGRADED and the stop rule
+
+- A routine whose sweep had an UNVERIFIED source still closes, as `routine:<name>
+  DEGRADED`, and its card says so. `retro` counts DEGRADED routines: a routine DEGRADED
+  twice in a week is the trigger to build observed read proofs (slice B).
+- Three exit-7 closes in one routine write `routine:<name> FAILED(<first check>)`, clear
+  the sweep and stop: put it on the card and tell {{ dev }}. `sweep --force` keeps the
+  open routine and its failure count.
+- `ctl wake` is removed (idle is idle): it refuses with one line and arms nothing.
+  `morning.prewarm` and `morning.prewarm_days` are deprecated and ignored.
+
+## Loopcraft contract
+
+- Type: hook line (no sleeper: idle is idle). Checker: `routine_due()` and `close` exit codes.
+- Stop rule: 1 morning and 2 end of shift per shift, `anchor.max_per_day` anchors; 3
+  failed closes end a routine.
+- Budget: `max_calls` model calls per routine (default 25); over it is a retro line.
+- Report-only always; merges and sends stay {{ dev }}'s.

@@ -1,0 +1,24 @@
+# Trimmed copy of the ccpm consumer config, for the description budget
+# test. The real config is local-only (never committed). Every value below is
+# copied verbatim from it, except: the humans roster, repo notes
+# (placeholders) and `transport: mailbox` (added: the real bus is the mailbox
+# but the real config predates the key). Keys not listed here are omitted.
+# Refresh the copied values when the real config changes.
+schema: 1
+project: ccpm
+dev: Dev
+agent_id: ccpm-manager
+worker_execution_model: plain-subagent
+delivery:
+  policy: autonomous-on-green
+  detail_ref: project/ccpm-section.md#delivery-detail
+  grants_ref: project/ccpm-section.md#standing-grants
+channels:
+  bus: {name: "agent-mailbox", id: "~/.agent-mailbox", posting: live, transport: mailbox}
+humans:
+  - {name: Approver, slack_id: UXFIXTURE01, authority: approver}
+tracker: {kind: github-projects, key: "example/ccpm"}
+repos:
+  - {name: ccpm, branch: main, note: the ccpm CLI}
+trigger_phrases: ["manage ccpm", "be the ccpm manager", "ccpm-manager", "ccpm repo manager"]
+constraints: "Merges ccpm PRs itself only on green CI plus an approving independent review; NEVER tags a release, posts to Slack, or runs a fleet-writing ccpm command (sync, profile use, install, advise --apply) against the live ~/.config/ccpm or ~/.claude without asking."

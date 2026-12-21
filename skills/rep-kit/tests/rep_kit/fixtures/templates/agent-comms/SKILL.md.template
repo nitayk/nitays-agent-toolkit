@@ -1,0 +1,6 @@
+---
+name: {{ project }}-agent-comms
+description: comms for {{ project }}
+---
+# {{ project }}-agent-comms
+bus={{ channels.bus.id }}

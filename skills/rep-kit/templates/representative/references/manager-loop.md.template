@@ -1,0 +1,161 @@
+# Manager loop — the scripted part
+
+Read this when you launch a worker, run a sweep, pick the next wakeup or run the
+retro. `ctl` below means `python3 <skill-dir>/assets/manager_ctl.py` (`<skill-dir>`
+is this skill's own base directory) and `<room>` is `{{ room_path }}`. Every rule
+here is enforced by that script or its hook; when one refuses, fix the input, do
+not work around it (a refusal is never retried through another tool).
+
+## Hooks (registered once by {{ dev }}, never by you)
+
+In the project's `.claude/settings.local.json` (merge into any existing `hooks`):
+
+```json
+{"hooks": {
+  "SessionStart": [{"matcher": "startup|resume|compact", "hooks": [{"type": "command", "command": {{ hook_session_cmd }}}]}],
+  "PreToolUse": [{"matcher": "Agent|Task|Bash|ScheduleWakeup", "hooks": [{"type": "command", "command": {{ hook_pretool_cmd }}}]}]}}
+```
+
+The SessionStart hook records the manager's session id in `<room>/manager.session`;
+the PreToolUse hook acts only in that session (never in workers or other sessions).
+Script paths are absolute (where the stack was rendered; re-render after moving the
+project), and both scripts anchor a relative room to that project, so a session from
+another project that loads this settings file (a parent dir's `.claude/settings.local.json`)
+finds the script, is not this manager, and gets nothing. If a script is missing, the
+command refuses only this manager's session (exit 2, "re-render the rep stack") and
+stays silent in every other session. A moved project leaves the snippet naming the old
+path, where the guard finds no `manager.session` and stays silent: `ctl doctor --settings`
+fails when the registered command runs any script but this skill's own.
+`ctl doctor --room <room> --state {{ state_name }} --settings <project>/.claude/settings.local.json` exits 1
+while either hook, a seed file, a fresh routing table or the board is missing, while
+ledger rows sit outside the ledger table (`--fix-ledger` moves them back), and for 24 h
+after a launch-gate crash: run it on every Re-hydrate and raise a 🔴 ASK with this
+snippet when a hook is missing. The gate fails open: a rule violation denies, but its
+own error allows the call and alerts (stderr, `hook.log`, a `| GATE |` board row, one
+letter to you); fix the room the same firing and delete the GATE row. Bash text
+that only names a launch (a quoted `claude --bg` in `grep`, `close --items`, `note
+--text`, a commit or PR body, a brief written by heredoc) is not a crash: the call
+runs with a short note (`... could not read a launch here ...`) and a `launch.log`
+`unparsed` line; nothing to fix, and `doctor` stays green. A real GATE alert
+(`a claude --bg launch the gate could not parse`) means a launch went unchecked:
+rewrite it as a plain `{{ claude_cmd }} --bg ...` command.
+
+## Launching a worker (refused without model, effort and Kind)
+
+1. Pick the task's Kind in `<room>/model-routing.md`: the cheapest row that can do
+   it. Copy its Model and Effort; never invent a model id.
+2. Write `<room>/briefs/<slug>.md`: first line `Kind: <kind>`, then `Model:`,
+   `Effort:`, objective, done criteria, boundaries and the return contract (at most
+   15 lines, or `BLOCKED: <reason>`). A launch that departs from the row adds
+   `off-table: <reason>`.
+3. Launch with both set: the `Agent` tool's `model` and `effort` with the brief text
+   (or its `briefs/<slug>.md` path) in the prompt, or
+   `{{ claude_cmd }} --bg -n <slug> --model <m> --effort <e> "Kind: <kind>` + newline +
+   `<brief path + return contract>"`. The hook also reads a `briefs/<slug>.md` the prompt
+   names, but a prompt that starts with `Kind:` never depends on finding that file.
+   The hook denies a launch that lacks any of them, or whose model or effort is off
+   its Kind row without `off-table:`, and logs every decision to `<room>/launch.log`.
+   `ctl launch-check --room <room> --brief <file>` checks a brief by hand: its Kind row,
+   and its `Model:` and `Effort:` lines against that row. It is not the whole gate: the
+   launch itself must still pass `--model` and `--effort` (or the `Agent` tool's fields),
+   because the hook never takes them from the brief.
+4. Add the `workers.md` row (model · effort from the launch).
+
+## Sweep (every watch firing; the cutoff comes from the ledger)
+
+1. `ctl sweep --room <room>` as a background command (`run_in_background: true`):
+   it runs every `cmd` source in `<room>/watch.json` in parallel, each with its own
+   timeout (60 s for GitHub), so a hung search costs one source, not the firing. A
+   source that fails or times out is UNVERIFIED in its output, and its next sweep
+   reads again from the last sweep where it succeeded. One sweep at a time: a second
+   `sweep` (or a `close` while one runs) exits 6; act on the running one's output.
+   `sweep` exits 5 while an earlier sweep has no ledger row: `close` it, or
+   `sweep --force` discards it (then log the lost window with `ctl note`). A source
+   whose output is longer than the preview is saved whole to
+   `<room>/sweep-out.<id>.txt`; read that file before you close.
+2. Read every source it lists under READ NOW (Slack, DMs, mail: the ones only your
+   tools can read) since the time it prints for each.
+3. Act on what is new (answer a question in this same firing, update the board and
+   the roster), write `{{ state_name }}` (header `updated <UTC>`), then
+   `ctl close --room <room> --state {{ state_name }} --set <id>=<n> ... --items "<new items -> action>"`.
+   `--set` and `--unverified` take only READ NOW ids; a command source's count is
+   the script's. `close` refuses (exit 3) while a READ NOW source has no count
+   (`--unverified <id>=<why>` records one you could not read) and (exit 4) when the
+   sweep counted events or items but the board file was not written since it
+   started (its file time), or its header has no parseable `updated <UTC>` line.
+   It also exits 5 when no sweep is open, and 2 on a bad `--set` or `--unverified`
+   (an id not under READ NOW, or a count that is not a number). It writes the ledger row
+   itself (exact UTC time, at the top of the ledger table) and prints the next band,
+   delay and the lean wakeup prompt. `ctl note --room <room> --trigger "<what>" --text
+   "<event -> action>"` logs an event between sweeps; it never moves the cutoff.
+4. Arm `ScheduleWakeup` with exactly the delay and prompt `close` printed. The hook
+   refuses a wakeup prompt that starts with `/` (it would re-inject this skill on
+   every firing) or is over 500 characters. When it prints `band=dead STOP`, arm
+   nothing: idle is idle, the watch stops outside the work calendar (end of day,
+   night, weekend) and finishes the turn. Nothing wakes
+   it at the next work start: the watch resumes on {{ dev }}'s first message or an
+   event (a Monitor line, a doorbell, a worker notification). Mail without a
+   doorbell and CI results wait until then, and `--hot` does not arm a wakeup here.
+5. Weekly maintenance: when the ledger has no `maintenance` row in the last 7 days,
+   run the audits the Manager contract names (`/doctor` prompt-audit, `/claude-api`
+   harness-audit; both need `claude update`), queue each finding as its own change,
+   and log the run: `ctl note --room <room> --trigger maintenance --text "<audits run
+   -> findings queued>"`.
+{{#IF profile == team}}6. A sweep may carry a routine (`ROUTINE <name>` in its first line): morning, anchor
+   or end of shift. Its steps, checks (`close` exit 7) and stop rules are in
+   `references/routines.md`.
+{{#ENDIF}}
+
+## Plans (goals, plans, steps)
+
+Every plan lives in the ledger `<room>/plans.jsonl`, never in prose. `pl` below means
+`python3 <skill-dir>/assets/plan_ledger.py --room <room> --state {{ state_name }}`: always pass
+`--state {{ state_name }}` (the script defaults to `STATE.md`, which is not this room's board
+file when the state file has another name). It is the only writer of the ledger; it
+rewrites the `GOALS & PLANS` lane of `{{ state_name }}` and stamps every event with a UTC time.
+
+- `pl goal add --title T --horizon short|long --owner O --due D [--done-when CHECK]`, then `pl goal activate <G>` (a plan cannot activate under a proposed goal). On a long goal both activations need `--by "<{{ dev }}'s words, date>"`.
+- `pl plan add <G>`, then `pl plan activate <P>` (add the same `--by` for a long goal).
+- `pl step add <P> --title T --owner me|worker:<id>|person:<name>|lane:<agent> --next N --due D --check C`.
+- Progress: `pl move <S> --did "<what changed>"` (a touch, not progress); `pl done <S> --evidence E` (a typed check must pass; `attest` needs a link); `pl block <S> --wait <waits.md id>|--ask <id>`; `pl hold <S> --until <UTC> --why W`.
+- `pl status [--goal G]` shows the state; `pl check` runs the current steps' checks and closes the ones that pass; `pl sync` refreshes the lane.
+
+Exit 2 is a refused verb, exit 3 a check that is UNVERIFIED (never "not done"). The full verb list is the docstring at the top of `assets/plan_ledger.py`.
+
+## Bands (computed, not guessed)
+
+`ctl cadence --room <room> [--hot "<why>"]` prints the band, the delay and why:
+
+| Band | When |
+|---|---|
+| tight | new events this sweep, events in the last 2 sweeps, or `--hot` (CI running on an owned PR, a human waiting, a worker about to finish) |
+| normal | 3-6 empty sweeps inside the work calendar |
+| quiet | 7+ empty sweeps inside the work calendar |
+| dead | outside the work calendar (`watch.json` → `calendar`): always `STOP` (arm no wakeup, not even for the next work start) |
+
+Delays come from `watch.json` → `bands` (seconds) and are clamped to 60-3600 s,
+the `ScheduleWakeup` range. The calendar is the end-of-day stop: no overnight or
+weekend watch, no wake-up outside it. `calendar.overnight` is deprecated: an old
+config that sets it still renders, and it is ignored. Inside the calendar, arm the delay
+`close` prints for every non-STOP band (the quiet band is the polling fallback: Slack and
+mail sweeps have no doorbell). Outside the calendar a wake-up is armed only while real work
+runs (CI on an owned PR, a live worker). A dead
+firing skips cold sources (no events in 20+ sweeps over 14 days). Events
+(`Monitor` lines, mailbox doorbells, worker notifications) start a firing at once
+in any band. `ctl sources --room <room>` prints the learned source map; add a
+source by editing `watch.json` → `sources` (`{"id", "kind": "agent", "how"}` for
+one you read, or `{"id", "kind": "cmd", "argv", "count", "timeout"}`)
+or, better, `watch.sources` in the config so a re-render keeps it. `count` is
+`json`, `lines`, or `json:<key>+<key>` (the mailbox counts
+`new_messages+sent_updates`, never the whole inbox). Every `argv` in `watch.json`
+runs as you on each sweep: only the dev and the render write that file.
+
+## Retro (daily)
+
+When `close`, `cadence` or `doctor` prints `RETRO DUE`, run `ctl retro --room <room>`.
+It appends a block to `<room>/retro.md` with the last 24 h from the ledger and
+`launch.log` (sweeps, events, UNVERIFIED sources, refused launches, the longest gap).
+Fill its two lines in the same turn: what went wrong (each miss with its ledger row
+or log line) and the proposals. A change to the kit goes to the rep-kit owner as one
+mailbox letter; a change to the charter or a grant is an ask to {{ dev }}. Never edit
+your own rendered skill.

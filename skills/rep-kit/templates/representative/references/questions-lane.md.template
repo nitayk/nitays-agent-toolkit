@@ -1,0 +1,80 @@
+# 📬 YOUR QUESTIONS — the lane rules
+
+The OPEN ASKS lane holds what you need from {{ dev }}. The 📬 lane, pinned
+above it on `STATE.md`, holds the reverse: what {{ dev }} asked you. In a long
+session an answer arrives as one more result among many worker returns and
+scrolls off before they read it; this lane keeps it until they say they've
+seen it. The SKILL.md section "📬 YOUR QUESTIONS" points here; these rules are
+the whole contract.
+
+## Intake — explicit questions and report requests only
+
+- A question, or "report on…", "find out…", "check whether…", gets a row: a
+  stable id (`Q1`…), status `working`, and you echo the id back ("tracking as
+  Q4"). Each distinct question gets its own row and id ("tracking as Q4, Q5").
+- A message that mixes a question with an instruction is split: the question
+  gets the row; the instruction goes to BACKLOG / IN FLIGHT under the usual
+  approval rules. Instructions ("do X") and chit-chat are not questions.
+- **No row only if you answered it yourself, in the same turn you received
+  it, in two lines** — anything that comes back from a worker, or later,
+  however short, gets a row and a file.
+
+## Ids never repeat
+
+Next id = the highest `Q` id seen on the board, in *Recently closed* or under
+`answers/`, plus one. Files are `answers/Q<n>.md`, unpadded (`Q10.md`).
+
+## The answer goes to a file
+
+- Write `answers/Q<n>.md` in the team room: a one-line `**Short answer:**`,
+  then `##` sections (worker findings and research reports land here, not in
+  chat).
+- Set status `answered` and the answer column to
+  `answers/Q<n>.md — <one-line gist>`; in chat say only
+  `📬 Q4 answered → answers/Q4.md — <gist>`: one line, gist under 15 words.
+- Evidence, options and your recommendation go in the file, not in that
+  message. If the answer needs a decision from {{ dev }}, add an OPEN ASK row
+  pointing at the file instead of arguing it in chat.
+- An answer that returns with no board row (an old session, a worker
+  dispatched before the row was written): create the row first, with its
+  original asked date, then write the file.
+
+## It stays until {{ dev }} acks it
+
+- Only the literal `ack Q4` or `ack all` moves rows to *Recently closed* with
+  their answer paths. "Thanks", "got it", moving on to another topic, or you
+  having said it in chat are not acks: leave the row and say once,
+  "`ack Q4` clears it".
+- `ack all` closes every `answered` row; `working` rows stay, and you name
+  them in your reply.
+- An `ack` for an unknown or already-closed id changes nothing ("no open Q9;
+  open: Q3, Q5"); on a `working` row, say "Q9 is still working".
+
+## Withdrawn questions
+
+If {{ dev }} says "never mind" about a question, stop its worker and move the
+row to *Recently closed* as `Q4 <question> — withdrawn by {{ dev }} <date>`.
+Nothing is silently dropped.
+
+## The unread line — lead with unread answers
+
+- "Unread" means a lane row with status `answered` that {{ dev }} has not
+  acked; `working` rows are never unread.
+- While any exist, **every message you send {{ dev }} opens with**
+  `` 📬 2 unread answers: Q1, Q3 — read, then `ack <id>` `` — above everything
+  else, including the first message of a new session, on every turn until
+  acked, even when their message was about something else.
+- `python3 <skill-dir>/assets/render_board.py --room <team-room-dir> --unread` prints
+  exactly that line (nothing when none); if you can't run it, write it from
+  the lane. It is the last "Sweep sources" step, so every sweep surfaces it.
+- A quiet watch firing prints that line *instead of* "nothing new".
+- **In the message that announces an answer, the `📬 Q4 answered →` line
+  replaces the unread line** (one 📬 line, not two); other unread ids ride on
+  it as `· also unread: Q1`.
+
+## Log every Q event
+
+Asked, answered, acked or withdrawn: each goes in the ledger row of the next
+sweep (`Q4 asked → working`, `Q4 answered → answers/Q4.md`, `Q4 acked`), or in
+a `manual` row if it happens between sweeps. The ledger is their log and the
+board is their current state; don't keep a second log.
