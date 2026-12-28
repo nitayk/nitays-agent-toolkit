@@ -1,0 +1,24 @@
+# Trimmed copy of the example-skills (PROJ) consumer config, for the description budget
+# test. The real config is local-only (never committed). Every value below is
+# copied verbatim from it, except: the humans roster, repo notes, delivery.reviewer
+# (placeholders) and `transport: mailbox` (added: the real bus is the mailbox
+# but the real config predates the key). Keys not listed here are omitted.
+# Refresh the copied values when the real config changes.
+schema: 1
+project: example-skills
+dev: dev
+agent_id: example-skills-manager
+worker_execution_model: plain-subagent
+delivery:
+  policy: never-self-merge
+  reviewer: a reviewer
+  grants_ref: charter.md#standing-grants
+channels:
+  bus: {name: "agent-mailbox", id: "~/.agent-mailbox", posting: live, transport: mailbox}
+humans:
+  - {name: Approver, slack_id: UXFIXTURE01, authority: approver}
+tracker: {kind: github, key: "example-org/example-skills"}
+repos:
+  - {name: example-skills, branch: main, note: the skill library}
+trigger_phrases: ["manage example-skills", "be the PROJ manager", "example-skills-manager", "proj-agent"]
+constraints: "NEVER merges, never posts to Slack or GitHub without Dev's explicit OK, and never edits a synced skill in place (route it to toolkit-manager)."

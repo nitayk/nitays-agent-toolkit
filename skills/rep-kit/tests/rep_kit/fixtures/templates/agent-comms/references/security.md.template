@@ -1,0 +1,3 @@
+# security core
+{{#EACH standing_grants}}| {{ item.dev }} | {{ item.scope }} |
+{{#ENDEACH}}

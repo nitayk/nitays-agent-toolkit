@@ -1,0 +1,44 @@
+# The board — `board.html` and the renderer
+
+`board.html` is a **generated** browser projection of `STATE.md` (plus
+`charter.md`), rendered by the script shipped with this skill. Re-render it
+on every write to `STATE.md`:
+
+```
+python3 <skill-dir>/assets/render_board.py --room <team-room-dir>
+```
+
+Always pass `--room` with your team room path, `{{ team_room.path }}`,
+unquoted so the shell expands `~`. Without it the script looks for
+`docs/team-room` or `.claude/team-lead` under the cwd, which may be a shared
+clone.
+
+## What it shows
+
+It writes `<team-room-dir>/board.html`: a 📬 strip of {{ dev }}'s questions on
+top (unread answers first; expanding one shows the answer file rendered
+inline — only files directly under `answers/`, capped at 64 KB, everything
+escaped), then asks pinned loudest, then the To Do / In Progress /
+In Review-Blocked / Done kanban, plus backlog, recently-closed and
+capability-gap strips. `--unread` prints the one-line 📬 reminder instead of
+rendering (see `questions-lane.md`).
+
+Self-contained static HTML, no external requests — open it in a browser, or
+`cd <team-room-dir> && python3 -m http.server` for a localhost view.
+
+## Rules
+
+- **`board.html` is never hand-edited and never committed** — add it (and
+  any `board-*.pid` / `board-nonce`) to the target repo's
+  `.git/info/exclude`.
+- **The renderer is coupled to the template.** It parses `STATE.md` on the
+  template's **exact lane headers and table columns** — `📬 YOUR
+  QUESTIONS` (6 columns: `id | question | asked | status | answer | age`;
+  status `working` or `answered`), `🔴 OPEN ASKS` (6
+  columns: `id | ask | opened | age | waiting on | for task`), `🟡 IN
+  FLIGHT` (7 columns: `id | task | owner | state | PR-state | age |
+  links`), `⚫ BLOCKED`, `🟢 DONE THIS SESSION`, `⚪ BACKLOG`, `✅ Recently
+  closed`, `Capability gaps`, and the `# … · updated … · cycle …` header
+  with `WIP cap = <N>`. Change the template's headers/columns ⇒ update
+  `assets/render_board.py` in the same change, or lanes silently stop
+  rendering (they surface as parse-warnings in the board instead).

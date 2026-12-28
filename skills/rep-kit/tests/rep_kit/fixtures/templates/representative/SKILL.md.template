@@ -1,0 +1,11 @@
+---
+name: {{ project }}-representative
+description: rep for {{ project }}
+---
+# {{ project }}-representative
+dev={{ dev }} worker={{ worker_execution_model }} policy={{ delivery.policy }}
+{{#IF worker_execution_model == agent-team}}Uses SendMessage teammates.{{#ENDIF}}
+Repos:
+{{#EACH repos}}- {{ item.name }}@{{ item.branch }}
+{{#ENDEACH}}
+{{> project_sections }}

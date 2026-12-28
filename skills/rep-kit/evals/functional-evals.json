@@ -1,0 +1,50 @@
+{
+  "skill_name": "rep-kit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "How do I check whether a consumer project's rendered rep skills have drifted from the shared rep-kit template — including hand-edits made directly to the rendered files?",
+      "expected_output": "Instructs running rep_kit_render.py in --check mode against the consumer's config and output dir, e.g. `python3 scripts/rep_kit_render.py --check --config <consumer>/rep-kit.config.yaml --out <consumer-dir>`, and explains this detects local (consumer) drift such as hand-edited files.",
+      "files": [],
+      "expectations": [
+        "Output names the --check flag on rep_kit_render.py",
+        "Output includes both --config and --out arguments in the example command",
+        "Output explains --check catches hand-edits to the rendered output"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "How do I find out if my project's rep stack has fallen behind the kit itself, not just whether I've hand-edited it locally?",
+      "expected_output": "Instructs adding --remote to the --check invocation, e.g. `python3 scripts/rep_kit_render.py --check --remote --config <consumer>/rep-kit.config.yaml --out <consumer-dir>`, and explains this is the direction that catches the kit having moved ahead of the consumer.",
+      "files": [],
+      "expectations": [
+        "Output names --check --remote together, not --remote alone",
+        "Output distinguishes this from plain --check (local hand-edit drift)",
+        "Output states this checks whether the kit's core moved ahead of the consumer"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Which fields in a rep-kit.config.yaml have no default at all, and why can't the tool just pick a safe default for them?",
+      "expected_output": "Names delivery.policy and worker_execution_model as the required-policy fields with no default, and explains a default would silently pick a real answer to a project-owner-only question (how much merge authority the agent holds; whether workers are named teammates or plain subagents) — distinct from identity fields (project, dev, agent_id, tracker, repos, humans) that are required simply because no sensible default value exists.",
+      "files": [],
+      "expectations": [
+        "Output names delivery.policy as required with no default",
+        "Output names worker_execution_model as required with no default",
+        "Output explains why a default would be unsafe (merge-authority / execution-model ambiguity) rather than merely calling them mandatory",
+        "Output distinguishes these two from identity-type required fields like project/dev/tracker/repos"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "If I render a rep-kit config for a new project, what files actually get produced?",
+      "expected_output": "A two-skill pair: <project>-representative/SKILL.md (the rendered, stamped team-leader/EM loop) and <project>-agent-comms/{SKILL.md, references/protocol.md, references/security.md, THREAT-MODEL.md}, both driven by the one rep-kit.config.yaml plus any project/*.md snippets.",
+      "files": [],
+      "expectations": [
+        "Output names both the -representative and -agent-comms rendered skills",
+        "Output lists the agent-comms skill's SKILL.md plus its references/protocol and references/security docs",
+        "Output states the config file plus project/*.md snippets are the only human-edited inputs"
+      ]
+    }
+  ]
+}

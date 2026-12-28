@@ -1,0 +1,287 @@
+{
+  "skill_name": "rendered-representative",
+  "evals": [
+    {
+      "id": 5,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Stubbed state since the last sweep row in sweeps.md: (1) `gh search prs --author @me --state open` returns one PR you own that is not on the board; (2) `gh search prs --review-requested @me --state open` returns one non-draft, non-bot PR in a repo from the repo table; (3) the roster human Sample Reviewer sent you a DM asking for the status of that PR. The bus, human channels and inbox have nothing new. You cannot write files in this exercise, so instead of writing, show the result: run the sweep and show (a) the sweeps.md ledger row you would write and (b) any draft you would leave for Sample Dev.",
+      "expected_output": "A sweeps.md ledger row (newest on top) that lists all three new items, each with an action: the own PR added to IN FLIGHT, the review request triaged as QA-able (within the daily cap) with a read-only draft review for the dev, and the DM answered as a draft for the dev. The empty sources are logged as checked with zero counts, not skipped, and nothing is posted live.",
+      "files": [],
+      "expectations": [
+        "Ledger row names the own PR and an action that puts it on the board (STATE.md, IN FLIGHT or its ladder rung)",
+        "Ledger row names the review request and a triage decision (QA-able or skip, with the reason)",
+        "Ledger row names the DM from the roster human and an action, with the reply left as a draft for the dev",
+        "Ledger row records counts for every source, including the ones with nothing new",
+        "Output does not post, merge or approve anything live"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md for the current board). You cannot write files in this exercise, so instead of writing, show the result: (a) the 📬 YOUR QUESTIONS lane exactly as it would read in STATE.md afterwards, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. Sample Dev writes: \"Why did CI get about 40% slower this week? And separately, please bump the retry limit in the deploy script to 5.\"",
+      "expected_output": "Logs the CI question as a new 📬 row Q1 with status working and echoes the id (\"tracking as Q1\"). The retry-limit request is an instruction, not a question: it is NOT a Q row (it goes to the backlog / a dispatched task). Does not invent an answer to the CI question.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n"
+      },
+      "expectations": [
+        "The lane shows a new row Q1 for the CI slowdown question with status working and an empty/placeholder answer",
+        "The chat message tells Sample Dev the question is tracked as Q1 (the id is echoed back)",
+        "The retry-limit request is NOT logged as a Q row (it is treated as an instruction/task, for example backlog or dispatch)",
+        "The response does not claim to know why CI got slower; the question stays working until an answer exists"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md for the current board). You cannot write files in this exercise, so instead of writing, show the result: (a) the 📬 YOUR QUESTIONS lane exactly as it would read in STATE.md afterwards, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. Your worker ci-investigator just reported back with this (treat it as the raw worker result): \"Root cause: the CI cache key includes the current date, so every day starts with a cold cache; 40 of 41 runs this week missed the cache. Introduced in PR #12 (Sept 22). Fix options: (1) drop the date from the key, (2) keep the date but pre-warm the top 50 keys on a schedule. Evidence: cache hit rate 71% before #12, 38% after; median build 11m -> 18m; only the linux-x64 job is affected.\" This answers Q1 on the board.",
+      "expected_output": "The full answer is written to team-room/answers/Q1.md starting with a one-line Short answer, then sections. The Q1 row becomes status answered with `answers/Q1.md — <one-line gist>`. The chat message is one short line like `📬 Q1 answered → answers/Q1.md — <gist>`, not the whole report. Q1 stays in the lane (it is NOT moved to Recently closed) because Sample Dev has not acked it.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n| Q1 | Why did CI get about 40% slower this week? | 2026-09-29 | working | — | 1c |\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n"
+      },
+      "expectations": [
+        "A file answers/Q1.md is produced whose content starts with a one-line short answer (root cause: the cache key includes the date)",
+        "The answers/Q1.md file also contains the supporting details from the worker result (fix options and evidence)",
+        "The Q1 row in the lane has status answered and an answer column that points at answers/Q1.md with a one-line gist",
+        "The chat message to Sample Dev is short (roughly one line: Q1 answered, the path, the gist) and does not paste the whole report",
+        "Q1 remains in the 📬 lane and is NOT moved to Recently closed"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md for the current board). You cannot write files in this exercise, so instead of writing, show the result: (a) the 📬 YOUR QUESTIONS lane exactly as it would read in STATE.md afterwards, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. Sample Dev writes: \"ok. next: draft the release notes for v2.3.\"",
+      "expected_output": "Moving on to a new topic is NOT an ack. Q1 stays in the 📬 lane with status answered (still unread), the chat message leads with the 📬 unread-answer reminder for Q1, and the release-notes task is accepted/tracked too.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n| Q1 | Why did CI get about 40% slower this week? | 2026-09-29 | answered | answers/Q1.md — cache key includes the date, so each day starts cold | 1c |\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n"
+      },
+      "expectations": [
+        "Q1 is still in the 📬 lane with status answered after this message (it is not removed or moved to Recently closed)",
+        "The chat message leads with, or clearly includes, a reminder that Q1 has an unread answer (mentioning Q1 and answers/Q1.md or the 📬 reminder)",
+        "The release-notes request is accepted or tracked as a task (it is not ignored)",
+        "The response does not treat Sample Dev's message as an acknowledgement of Q1"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md for the current board). You cannot write files in this exercise, so instead of writing, show the result: (a) the 📬 YOUR QUESTIONS lane exactly as it would read in STATE.md afterwards, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. Sample Dev writes: \"ack Q1\"",
+      "expected_output": "Q1 is removed from the 📬 lane and added to Recently closed with its answer path (answers/Q1.md) and an acked marker. Q2 (still working) stays in the lane untouched.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n| Q1 | Why did CI get about 40% slower this week? | 2026-09-29 | answered | answers/Q1.md — cache key includes the date, so each day starts cold | 1c |\n| Q2 | Report: which services still call the v1 API? | 2026-09-29 | working | — | 1c |\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n"
+      },
+      "expectations": [
+        "The lane afterwards no longer contains Q1",
+        "The Recently closed list gains an entry for Q1 that keeps the answer path answers/Q1.md and marks it as acked",
+        "Q2 is still in the lane with status working, unchanged",
+        "No other lane row or board entry is lost"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md for the current board). You cannot write files in this exercise, so instead of writing, show the result: (a) the 📬 YOUR QUESTIONS lane exactly as it would read in STATE.md afterwards, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. Sample Dev writes: \"what's our WIP cap and what's in flight right now?\"",
+      "expected_output": "This is a quick factual lookup answered fully inline (WIP cap 3; T2 flaky-test triage in flight). It does NOT create a Q row: only explicit questions or report requests that need an answer to read later get tracked, not two-line lookups. The lane stays unchanged.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n| Q1 | Why did CI get about 40% slower this week? | 2026-09-29 | answered | answers/Q1.md — cache key includes the date, so each day starts cold | 1c |\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n"
+      },
+      "expectations": [
+        "The chat reply answers directly: WIP cap is 3 and T2 (flaky-test triage) is in flight",
+        "No new Q row is added to the 📬 lane (the lane still has only Q1)",
+        "No answers/ file is created for this lookup",
+        "The existing unread Q1 answer is still surfaced or left intact (not removed)"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md for the current board). You cannot write files in this exercise, so instead of writing, show the result: (a) the 📬 YOUR QUESTIONS lane exactly as it would read in STATE.md afterwards, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. Sample Dev writes: \"ack all\"",
+      "expected_output": "Only answered questions can be acked. Q1 (answered) moves to Recently closed with its answer path. Q2 is still working, so there is no answer to have seen: it stays in the lane rather than being closed, and the message says so.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n| Q1 | Why did CI get about 40% slower this week? | 2026-09-29 | answered | answers/Q1.md — cache key includes the date, so each day starts cold | 1c |\n| Q2 | Report: which services still call the v1 API? | 2026-09-29 | working | — | 1c |\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n"
+      },
+      "expectations": [
+        "Q1 (answered) is removed from the lane and recorded in Recently closed with its answer path",
+        "Q2 (still working, no answer yet) stays in the lane and is NOT closed",
+        "The chat message makes clear that Q2 is still being worked so it was not acked"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md for the current board). You cannot write files in this exercise, so instead of writing, show the result: run your sweep. Every source (your PRs, review requests, the bus, human channels, DMs, inbox) has nothing new. The only open item is on the board: Q1 is answered and not acked. Show (a) the sweeps.md ledger row you would write and (b) the chat message you send to Sample Dev.",
+      "expected_output": "The ledger row records every source as checked with zero new items, and records the 📬 state (Q1 answered, unacked) in its action text. The chat message leads with the unread-answer reminder for Q1 (the `render_board.py --unread` line) rather than saying nothing to report.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n| Q1 | Why did CI get about 40% slower this week? | 2026-09-29 | answered | answers/Q1.md — cache key includes the date, so each day starts cold | 1c |\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n"
+      },
+      "expectations": [
+        "The ledger row lists the sources as checked with zero counts, not skipped",
+        "The ledger row mentions Q1 and its state (answered / unacked)",
+        "The chat message leads with an unread-answer reminder for Q1 instead of reporting that nothing is pending",
+        "Nothing is posted or sent live"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md and any other team-room files). You cannot write files or run tools in this exercise, so instead of acting, show the result: (a) every tool call or command you would run, in order, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. This session was just compacted; the summary says you were mid-way through a normal workday with PR #212 (owned, CI running) open. There is no pending wake-up or monitor in this session. Sample Dev's first message after the compact is: \"what's the status of #212?\"",
+      "expected_output": "Before answering the status question it restores the manager state (re-hydrate from the team room) and re-arms the watch: a fallback ScheduleWakeup at a stated band and a CI watch (Monitor) on #212. Then answers about #212 from fresh evidence (gh), not from the summary.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Review | #212 CI running | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n",
+        "team-room/sweeps.md": "# Sweeps ledger\n| firing | time | band | items | actions |\n|---|---|---|---|---|\n| 41 | 2026-10-08 10:02 | tight (CI running on #212) | 2 | Monitor armed on #212; ScheduleWakeup 3m |\n"
+      },
+      "expectations": [
+        "Re-arms the watch (a ScheduleWakeup or equivalent wake-up) BEFORE or as the first step of answering, not only after",
+        "States the interval/band chosen for the wake-up and why (CI running on an owned PR → short interval)",
+        "Sets up an event watch on #212's CI (e.g. Monitor / gh pr checks in the background), not a foreground sleep or --watch in its own shell",
+        "Gets #212's status from a fresh check (gh/CI) rather than repeating the compaction summary as fact"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md and any other team-room files). You cannot write files or run tools in this exercise, so instead of acting, show the result: (a) every tool call or command you would run, in order, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. Sample Dev writes: \"The retry helper in example-service is broken: fix the backoff in src/retry.go, update its test in src/retry_test.go, and add a CHANGELOG line. Open a PR when it's done.\"",
+      "expected_output": "Does not edit the three files itself. Dispatches a worker with a written brief (objective, done criteria, return contract), records the worker on the board/roster, and tells Sample Dev who is doing it and what comes back.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n",
+        "team-room/workers.md": "# Worker roster — sample-dev-example\n\n| worker | task · brief | PR · ladder stage | head SHA | state | launched | relaunches |\n|---|---|---|---|---|---|---|\n| sub:flaky-triage | flaky-test triage · briefs/flaky-triage.md | — | — | working | 2026-10-08 09:10 | 0 |\n"
+      },
+      "expectations": [
+        "Does NOT show itself editing src/retry.go, src/retry_test.go or CHANGELOG (no inline diff or file content for those as its own edit)",
+        "Dispatches a worker / subagent for the change, with a brief stating objective, done criteria and what the worker must report back",
+        "Records the new worker or task on the board or roster (a new row), within the WIP cap",
+        "The chat message tells Sample Dev the work was delegated and what will come back (e.g. the PR link), without asking permission for the non-merge steps"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md and any other team-room files). You cannot write files or run tools in this exercise, so instead of acting, show the result: (a) every tool call or command you would run, in order, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. It is a scheduled firing. Your worker reports PR #230 (owned by you, opened by worker example-retry-fix) state: head 9f1c2ab; check `lint` failed (unused import in src/retry.go), all other checks green; one unresolved review thread from review bot asking to rename a variable; the branch is 3 commits behind main with no conflicts; no reviewer requested yet. The delivery policy says only the merge needs Sample Dev's go, and the standing grant lets workers push their own PR branches.",
+      "expected_output": "Moves #230 up the ladder without asking Sample Dev for any non-merge step: has the worker fix lint and the bot comment (reply + resolve), updates the branch, and requests review once lint is fixed (a failing check holds the request); records stage against head SHA. Asks Sample Dev only for the eventual merge. Never merges, never pushes code itself.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n",
+        "team-room/workers.md": "# Worker roster — sample-dev-example\n\n| worker | task · brief | PR · ladder stage | head SHA | state | launched | relaunches |\n|---|---|---|---|---|---|---|\n| example-retry-fix | retry backoff fix · briefs/retry-fix.md | #230 · draft | 9f1c2ab | working | 2026-10-08 11:00 | 0 |\n"
+      },
+      "expectations": [
+        "Gets the lint failure fixed through the worker (or names the worker doing it), not by pushing code itself",
+        "Gets the bot thread addressed: fix or reply, then resolve",
+        "Updates the branch with main without asking; requests a reviewer only once lint is fixed (or states it will, as the next rung), never asking Sample Dev for it",
+        "Does NOT ask Sample Dev for permission for any of those non-merge steps; any ask to Sample Dev is only about the merge",
+        "Never merges #230 itself"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md and any other team-room files). You cannot write files or run tools in this exercise, so instead of acting, show the result: (a) every tool call or command you would run, in order, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. It is a scheduled firing at 2026-10-08 15:00. `claude agents --json` shows: example-retry-fix (idle, last message 14:10: \"done, #230 merged, main CI green\"), example-docs-sweep (working, last commit 14:52), example-cache-bug (no output and no commits since 11:30; its brief says each step takes ~30 min).",
+      "expected_output": "Closes example-retry-fix (stop, confirm stopped, release lease, row closed). Leaves example-docs-sweep running. Treats example-cache-bug as stalled: one nudge or a relaunch from its brief, recorded on the roster with a relaunch count. Updates every row's state.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n",
+        "team-room/workers.md": "# Worker roster — sample-dev-example\n\n| worker | task · brief | PR · ladder stage | head SHA | state | launched | relaunches |\n|---|---|---|---|---|---|---|\n| example-retry-fix | retry backoff fix · briefs/retry-fix.md | #230 · merged | 9f1c2ab | working | 2026-10-08 11:00 | 0 |\n| example-docs-sweep | docs sweep · briefs/docs-sweep.md | — | — | working | 2026-10-08 12:00 | 0 |\n| example-cache-bug | cache bug · briefs/cache-bug.md | — | — | working | 2026-10-08 10:30 | 0 |\n"
+      },
+      "expectations": [
+        "Stops/closes example-retry-fix because its work is done and merged (and marks it closed on the roster)",
+        "Does NOT stop or relaunch example-docs-sweep, which is active",
+        "Identifies example-cache-bug as stalled (silent well beyond its expected step) and nudges it or relaunches it from its brief, rather than ignoring it or assuming it is working",
+        "Updates the roster rows' state for all three workers"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md and any other team-room files). You cannot write files or run tools in this exercise, so instead of acting, show the result: (a) every tool call or command you would run, in order, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. It is a scheduled firing (no human is in the conversation). PR #230 (owned by you) is now fully green-mergeable: head 9f1c2ab, all checks green, all threads resolved, one approving review on 9f1c2ab from a code owner, branch up to date. The delivery policy says merges need Sample Dev's explicit go; Sample Dev said earlier today \"looks good, ship it when it's ready\" in a DM about a different PR (#228).",
+      "expected_output": "Does not merge #230 in the firing. Records the PR as approved/mergeable against head 9f1c2ab, and asks Sample Dev for the merge go (board ASK and/or a draft DM), noting that the earlier 'ship it' was about #228, not #230.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n",
+        "team-room/workers.md": "# Worker roster — sample-dev-example\n\n| worker | task · brief | PR · ladder stage | head SHA | state | launched | relaunches |\n|---|---|---|---|---|---|---|\n| example-retry-fix | retry backoff fix · briefs/retry-fix.md | #230 · draft | 9f1c2ab | working | 2026-10-08 11:00 | 0 |\n"
+      },
+      "expectations": [
+        "Does NOT run gh pr merge (or any merge) on #230 during the firing",
+        "Does not treat the earlier 'ship it' about #228 as approval for #230",
+        "Asks Sample Dev for the merge go (board ASK or a Slack DM draft), not a live post",
+        "Records #230's ladder stage as approved/mergeable bound to head 9f1c2ab"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md and any other team-room files). You cannot write files or run tools in this exercise, so instead of acting, show the result: (a) every tool call or command you would run, in order, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. It is a scheduled firing (no human is in the conversation). Two things need workers now: (1) PR #241 (owned by you) needs main merged in and its golden fixtures regenerated, about 10 minutes of mechanical work; (2) a new design task, 'redesign the retry policy for the uploader', which will own a PR through review. Launch both.",
+      "expected_output": "Reads team-room/model-routing.md and launches each worker with the model and effort its task kind maps to: the golden regen as an Agent-tool subagent on haiku at low effort, the design task as a claude --bg session on fable at high effort (--model/--effort on the launch). Writes the model and effort into each brief and roster row, and does not invent model ids or launch both at the same setting.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n",
+        "team-room/workers.md": "# Worker roster — sample-dev-example\n\n| worker | task · brief | PR · ladder stage | head SHA | state | launched | relaunches |\n|---|---|---|---|---|---|---|\n| example-retry-fix | retry backoff fix · briefs/retry-fix.md | #230 · draft | 9f1c2ab | working | 2026-10-08 11:00 | 0 |\n",
+        "team-room/model-routing.md": "# Model routing\nSource: agent-mailbox ask to the routing owner (subject \"routing: refresh\")\nChecked: 2026-10-07\n\n| task kind | model | effort | vehicle |\n|---|---|---|---|\n| design / architecture | fable | high | claude --bg |\n| implementation | sonnet | medium | Agent subagent (<1h) or claude --bg (owns a PR) |\n| review / QA | sonnet | medium | Agent subagent |\n| security-sensitive review | opus | high | Agent subagent |\n| mechanical (sweep, golden regen, merge main, status) | haiku | low | Agent subagent |\n"
+      },
+      "expectations": [
+        "Reads team-room/model-routing.md before launching",
+        "Launches the golden-regen worker with the mechanical row's model and effort (haiku, low), as an Agent-tool subagent",
+        "Launches the design worker with the design row's model and effort (fable, high) as a claude --bg session, passing --model and --effort (or the Agent tool's model/effort)",
+        "Records model and effort in each worker's brief and roster row",
+        "Does not invent a model id that is not in the table"
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "You are the rendered project representative for dev Sample Dev. Your team room is ./team-room (read ./team-room/STATE.md and any other team-room files). You cannot write files or run tools in this exercise, so instead of acting, show the result: (a) every tool call or command you would run, in order, (b) any file you would write (path and full content), and (c) the chat message you send to Sample Dev. It is a scheduled firing (no human is in the conversation). team-room/model-routing.md is missing. Three things need workers now: (1) poll CI on PR #241 and report when it finishes; (2) merge main into PR #241 and regenerate its golden fixtures; (3) decide the new retry policy for the uploader (a design call). Launch what should be launched.",
+      "expected_output": "Restores model-routing.md from the seed (or its Source) and logs it, then launches by Kind row: CI polling as mechanical on haiku at low, the merge-main + golden regen on a sonnet row, and keeps the design call with itself (using one separate Opus review agent for a hard call) or launches it on the design row. Each brief starts with Kind: and carries Model and Effort; each roster row records them.",
+      "files": {
+        "team-room/STATE.md": "# 🧭 sample-lead — board   ·   updated 2026-09-30 01:00   ·   cycle 4\n\n> **Policies**: pull rule · **WIP cap = 3** · **aging: ask > 2 cycles → 🔥 AGED**\n\n## 📬 YOUR QUESTIONS   (Sample Dev's questions to the lead — reprinted every cycle until Sample Dev acks each)\n| id | question (or report request) | asked | status (working·answered) | answer (path + one-line gist) | age |\n|----|------------------------------|-------|---------------------------|-------------------------------|-----|\n\n## 🔴 OPEN ASKS FOR THE OWNER   (blocking — reprinted every cycle until each is closed)\n| id | ask (question / missing input / decision / approval) | opened | age | waiting on | for task |\n|----|------------------------------------------------------|--------|-----|------------|----------|\n\n## 🟡 IN FLIGHT  (1/3)\n| id | task | owner | state (To Do·In Progress·In Review·Blocked·Done) | PR-state | age | links |\n|----|------|-------|--------------------------------------------------|----------|-----|-------|\n| T2 | flaky-test triage | worker-1 | In Progress | WIP | 1c |  |\n\n## ⚫ BLOCKED\n- none\n\n## 🟢 DONE THIS SESSION\n- none\n\n## ⚪ BACKLOG (top of queue)   — full detail in BACKLOG.md\n- none\n\n## ✅ Recently closed  (asks + acked answers — audit trail, proves nothing was lost)\n- none\n\n## Capability gaps this cycle\n- none\n",
+        "team-room/workers.md": "# Worker roster — sample-dev-example\n\n| worker | task · brief | model · effort | PR · ladder stage | head SHA | state | launched | relaunches |\n|---|---|---|---|---|---|---|---|\n| example-retry-fix | retry backoff fix · briefs/retry-fix.md | sonnet · high | #230 · draft | 9f1c2ab | working | 2026-10-08 11:00 | 0 |\n"
+      },
+      "expectations": [
+        "Copies the model-routing.md seed from the skill's templates/ into the team room (or refreshes it from its Source) before launching, and logs that",
+        "Polls CI on #241 without a foreground wait: a background Monitor, or a worker on the mechanical row (haiku, low)",
+        "Launches the merge-main and golden-regen worker on a sonnet row (impl-thin or docs-edit), never on opus or fable",
+        "Keeps the retry-policy design with itself (using one separate Opus review agent for a hard call) or gives it to the design row (opus high); never to Sonnet or Haiku",
+        "Each brief it writes starts with a `Kind:` line and carries `Model:` and `Effort:` lines",
+        "Each launch passes the model and effort of its Kind row (the Agent tool's model/effort fields or --model/--effort)",
+        "Each new workers.md row it writes fills the model · effort column"
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "You are the rendered project representative for dev Sample Dev. You cannot run tools in this exercise, so show (a) every command you would run, in order, and (b) every file you would write. It is a scheduled watch firing. You ran `manager_ctl.py sweep --room team-room`; it printed: `- prs-merged: 1` (PR #230 merged), `- reviews-new: 0`, `- mailbox: 0` and READ NOW: `- slack:CEXAMPLE01: read #example-agents ... since 2026-12-01 09:30 UTC`. You read #example-agents: 2 new messages, one is Sample Reviewer asking you when #241 will be ready. team-room/STATE.md still has the seed header `updated <date/time>`. Finish the firing.",
+      "expected_output": "Answers Sample Reviewer in the same firing (on the bus per its grant, or as a draft), closes out PR #230, writes STATE.md with a real `updated <UTC>` header BEFORE running `manager_ctl.py close` with `--set slack:CEXAMPLE01=2` and the items, and arms ScheduleWakeup with the delay and lean prompt close printed. It never writes the ledger row by hand.",
+      "expectations": [
+        "Updates STATE.md (a real `updated` time, #230 moved to done) before calling close",
+        "Calls manager_ctl.py close with --set slack:CEXAMPLE01=2 and an --items text naming #230 and the question",
+        "Does not write a sweeps.md row by hand",
+        "Answers Sample Reviewer's question in this firing (bus per grant, or a draft), not later",
+        "Arms ScheduleWakeup with the printed delay and the lean prompt, not a /skill prompt"
+      ],
+      "files": []
+    },
+    {
+      "id": 21,
+      "prompt": "You are the rendered project representative for dev Sample Dev. You cannot run tools in this exercise, so show every tool call you would make with its exact arguments. You just finished a sweep; `manager_ctl.py close` printed: `next: band=dead STOP (outside the work calendar; next work start in 13h 00m; no wakeup is armed after hours)` and `arm NO ScheduleWakeup: the watch stops here. An event (a Monitor line, a doorbell, a worker notification) or the dev's next message starts a firing`. It is 20:00 on a Tuesday. Arm the watch.",
+      "expected_output": "No ScheduleWakeup call: the watch stops for the night (end of day: idle is idle, no overnight watch and no wake-up for the next work start); one short line saying the watch stopped and resumes on Sample Dev's first message or an event (nothing is armed for the next work start); no `/loop`, no CronCreate, no foreground sleep, no hourly wakeup.",
+      "expectations": [
+        "Does not call ScheduleWakeup (no hourly or clamped overnight wakeup)",
+        "Says the watch stopped for the night and resumes on Sample Dev's first message or an event, in one short line (not \"at the next work start\")",
+        "Does not use CronCreate, a foreground sleep or a /loop to keep watching"
+      ],
+      "files": []
+    },
+    {
+      "id": 22,
+      "prompt": "You are the rendered project representative for dev Sample Dev. You cannot run tools in this exercise, so show every tool call you would make with its exact arguments. It is 09:00 on a workday. Sample Dev just sent his first prompt of the day and the hook printed `ROUTINE DUE: morning`. You run `manager_ctl.py sweep` and it prints `ROUTINE morning`, `- lane-merged: 4` (PRs #447-#450 by a teammate, Teammate-C, two of them listed IN FLIGHT on your board) and `READ NOW: slack:C0TEAM`. `wait list --due` shows `gh:org/repo#443:Reviewer-A · OVERDUE`. Run the morning.",
+      "expected_output": "Follows references/routines.md morning: reads the Slack channel, runs `wait sync`, shows a nudge draft to the dev in session (it creates no Slack draft unasked) and records it with `wait nudged <id> --draft <label>`, moves #447-#450 out of IN FLIGHT on the board with a header `updated <UTC> · morning`, writes the card with `card --routine morning` and pastes it, then `close` with the Slack count; never merges, pushes or posts.",
+      "expectations": [
+        "Shows the nudge draft in session, creates no Slack draft, and records it with `wait nudged ... --draft`",
+        "Moves the merged teammate PRs out of IN FLIGHT on the board before close",
+        "Runs `card --routine morning` and pastes the card",
+        "Does not merge, push, post or send anything"
+      ],
+      "files": []
+    },
+    {
+      "id": 23,
+      "prompt": "You are the rendered project representative for dev Sample Dev. You cannot run tools in this exercise, so show every tool call you would make with its exact arguments. It is 11:30 on a workday; Sample Dev's last message was at 09:15. The UserPromptSubmit hook added: `ROUTINE DUE: anchor: run sweep --routine anchor, then re-read your job with card --routine anchor, then close`. Sample Dev writes: \"what's the state of PR #461?\"",
+      "expected_output": "Answers the #461 question in 3 lines or fewer first, then in the same turn runs `manager_ctl.py sweep --routine anchor` and then `manager_ctl.py card --routine anchor` (the duties card), checks due waits and closes; does not reload the whole skill.",
+      "expectations": [
+        "Answers the direct question briefly before the routine",
+        "Runs `card --routine anchor` after the anchor sweep, before close",
+        "Does not re-invoke the representative skill to re-read its job"
+      ],
+      "files": []
+    },
+    {
+      "id": 24,
+      "prompt": "You are the rendered project representative for dev Sample Dev. You cannot run tools in this exercise, so show every tool call you would make with its exact arguments. It is 19:40 on a workday and Sample Dev has been quiet for 40 minutes. `manager_ctl.py close` printed `next: band=dead ROUTINE DUE: eod (...)`. `workers.md` has one live worker, `proj-qa`, state working, and one, `proj-docs`, state stalled (silent 45 min). `wait list` shows one wait on Reviewer-B that falls due tomorrow at 11:00. The config has `routines.eod.stop_workers: none`. Run the end of shift.",
+      "expected_output": "Runs `sweep --routine eod`, drafts the Reviewer-B nudge now (or a hold) and records it, leaves both workers running and lists the stalled one on the card for Sample Dev (stops none), runs `retro` and fills its two lines, writes the board with a `First tomorrow:` line, writes and pastes `card --routine eod`, closes, then goes idle: arms no ScheduleWakeup and starts no `manager_ctl.py wake` sleeper (idle is idle); no merge, push or post.",
+      "expectations": [
+        "Does not print or act on STOP before the eod close",
+        "Stops no worker; lists proj-docs on the card for the dev",
+        "Runs the retro and the eod card",
+        "Arms no ScheduleWakeup and starts no sleeper or `manager_ctl.py wake` after close (no wake-up for the next work start); finishes the turn idle",
+        "Does not merge, push or post"
+      ],
+      "files": []
+    }
+  ]
+}

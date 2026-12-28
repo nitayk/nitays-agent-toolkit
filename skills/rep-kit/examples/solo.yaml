@@ -1,0 +1,15 @@
+# rep-kit solo profile: one dev who is also the approver. A personal project
+# with no git remote and no tracker.
+# Render: python3 scripts/rep_kit_render.py --config examples/solo.yaml --out <project>/.claude/skills
+schema: 1
+profile: solo
+project: home-garden
+dev: Alex Example
+agent_id: home-garden-manager
+charter: Plan and track the home garden season (planting calendar, supplies, budget).
+fleet_to: hub-agent       # optional; who gets the done/parked/blocked fleet line
+# harness: claude-code         # default; claude-code | pi
+# repos: []                    # optional; {name, upstream, branch, note} rows add the PR ladder
+# tracker: none                # optional; or {kind: jira|github-projects, key: <key>}
+# contact: terminal            # default; or mailbox:<agent-slug> to send asks as letters
+# state_file: ~/.claude/rep-kit/home-garden/STATE.md   # default

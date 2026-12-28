@@ -1,0 +1,22 @@
+[
+  { "query": "Stand up a representative-agent stack for my new project — I need the rep and agent-comms skills generated.", "should_trigger": true },
+  { "query": "I just want to contribute PRs to another team's repo, not join their team. Set up a light rep-kit contributor skill for it, no Slack group or Jira.", "should_trigger": true },
+  { "query": "Generate a rep-kit solo manager skill for my personal side project: just me, no Slack, no tracker, no git remote, mailbox only.", "should_trigger": true },
+  { "query": "My project's rendered rep skill has drifted from the shared template — can you check it for hand-edits?", "should_trigger": true },
+  { "query": "Generate the representative + agent-comms skill pair from a rep-kit config file.", "should_trigger": true },
+  { "query": "Re-render my representative skill now that the shared rep-kit core template was updated.", "should_trigger": true },
+  { "query": "Is my rep stack stale versus the kit? Check if it's fallen behind the shared core.", "should_trigger": true },
+  { "query": "Set up a new project's representative and agent-comms skills from its rep-kit.config.yaml.", "should_trigger": true },
+  { "query": "Check whether my rendered rep skills have been hand-edited since the last render.", "should_trigger": true },
+  { "query": "I need to onboard a new dev's representative stack using rep-kit — render it from the shared templates.", "should_trigger": true },
+  { "query": "Add a representative for this repo, stamped and rendered from the kit, not written by hand.", "should_trigger": true },
+  { "query": "Run a drift check against both my local rep skill and the kit's remote core to see who moved.", "should_trigger": true },
+  { "query": "Act as the team representative for today's standup and give me the status.", "should_trigger": false },
+  { "query": "Post a message to the team Slack channel letting them know the deploy finished.", "should_trigger": false },
+  { "query": "Review this pull request and leave comments on the diff.", "should_trigger": false },
+  { "query": "Create a brand new skill from scratch that imports CSV files into our database.", "should_trigger": false },
+  { "query": "Render this markdown file to a styled HTML page.", "should_trigger": false },
+  { "query": "Just for this one project, fix the wording in the manager-loop section of my rendered rep skill.", "should_trigger": false },
+  { "query": "/rep-kit set up my rep", "should_trigger": true },
+  { "query": "be my example-project rep and pick up where we left off", "should_trigger": false }
+]

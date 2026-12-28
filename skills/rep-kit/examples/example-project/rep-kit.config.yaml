@@ -1,0 +1,32 @@
+# rep-kit consumer config — the ONLY per-project file a human edits.
+# Everything else in the rendered skill dir is generated; edit this + project/*.md, re-render.
+schema: 1
+project: example
+dev: sample-dev
+agent_id: sample-dev-example
+harness: claude-code
+worker_execution_model: plain-subagent          # plain-subagent | agent-team
+delivery:
+  policy: label-gated                            # never-self-merge | label-gated | autonomous-on-green
+  detail_ref: project/example-section.md
+  grants_ref: charter.md#standing-grants
+standing_grants: []
+channels:
+  bus: {name: "#example-agents", id: CEXAMPLE01, posting: draft-first}
+  digest: null
+  human: [{name: "#example-team", id: CEXAMPLE02}]
+humans:
+  - {name: Sample Dev, slack_id: UEXAMPLE01, authority: approver, is_dev: true}
+  - {name: Sample Reviewer, slack_id: UEXAMPLE02}
+tracker: {kind: jira, key: EXMPL}
+github_owner: example-org
+repos:
+  - {name: example-service, branch: main, note: the example service}
+team_room: {path: docs/team-room, exclude: git-info-exclude}
+watch:
+  bands: {tight: 1-5m, normal: 10-30m, quiet: 1-4h, dead: 4h}
+  eod_stop: "19:00 IDT"
+wip_cap: 3
+ask_staleness_cycles: 2
+project_sections: [project/example-section.md]
+confidentiality_note: "Example project — replace with your project's confidentiality rule."
