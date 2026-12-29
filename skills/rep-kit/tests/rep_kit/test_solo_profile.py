@@ -146,6 +146,8 @@ class TestSoloRender:
         assert ("  - `sample-proj-manager`, granted by Sample Dev on 2026-11-25: "
                 "scope 1 after tests and a review\n") in text
         assert "You never merge unless a standing grant below covers it." in text
+        assert ("into a local default branch needs Sample Dev's go "
+                "unless a standing grant below covers it.") in text
         assert "outside its standing grants" in text
 
     def test_claude_code_room_files_and_watch_json(self, tmp_path: Path) -> None:
