@@ -62,7 +62,7 @@ Read each repo's own `CLAUDE.md` / `AGENTS.md` before your first change there.
   `origin/<branch>` (or the local default branch for a local-only repo).
 - When the work lands or {{ dev }} drops it, remove its worktree and local
   branch. Never report done from inside a worktree; never discard unpushed work.
-- Merging a worktree branch into a local default branch needs {{ dev }}'s go.
+- Merging a worktree branch into a local default branch needs {{ dev }}'s go{{ grant_merge_note }}.
 
 {{#ENDIF}}{{#IF pr_mode == on}}
 **PR ladder** (repos with an upstream):
